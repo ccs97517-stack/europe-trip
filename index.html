@@ -207,6 +207,69 @@
     .status-dot.loading { background: var(--gold); }
     .status-dot.error { background: var(--wine); }
 
+    /* Supplementary / Pre-trip Resources Card */
+    .extras-card {
+      background: linear-gradient(135deg, #fffdf8 0%, var(--gold-soft) 100%);
+      border: 1px solid #ead4a3;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      scroll-margin-top: 118px;
+    }
+
+    .extras-title {
+      font-size: 1.02em;
+      font-weight: 700;
+      color: #6b4c14;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .extras-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .extra-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      color: var(--wine);
+      border: 1px solid #e2c5c9;
+      text-decoration: none;
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 0.92em;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(44, 36, 32, 0.04);
+      transition: all 0.15s ease;
+      word-break: break-word;
+    }
+
+    .extra-btn:hover {
+      background: var(--wine);
+      color: #fff;
+      border-color: var(--wine);
+      transform: translateY(-1px);
+    }
+
+    .extra-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #ead4a3;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.92em;
+    }
+
     /* Loading & Error */
     .state-box {
       text-align: center;
@@ -488,12 +551,13 @@
       .badge-top {
         display: none;
       }
-      .day-card {
+      .extras-card, .day-card {
         box-shadow: none;
         border: 1px solid #999;
         break-inside: avoid;
         page-break-inside: avoid;
         margin-bottom: 14px;
+        background: #fff !important;
       }
       .day-header {
         background: #f2f2f2 !important;
@@ -504,14 +568,15 @@
       details.tips-box summary::after {
         display: none;
       }
-      .smart-link {
+      .smart-link, .extra-btn {
         border: none;
         background: none;
         color: #000;
         padding: 0;
         text-decoration: underline;
+        box-shadow: none;
       }
-      .smart-link::after {
+      .smart-link::after, .extra-btn::after {
         content: " (" attr(href) ")";
         font-size: 0.8em;
         color: #555;
@@ -521,7 +586,7 @@
 
     @media (max-width: 600px) {
       header h1 { font-size: 1.38em; }
-      .day-header, .day-body { padding: 14px 16px; }
+      .extras-card, .day-header, .day-body { padding: 14px 16px; }
     }
   </style>
 </head>
@@ -560,6 +625,8 @@
       <span id="lastUpdated"></span>
     </div>
 
+    <div id="extrasArea"></div>
+
     <div id="contentArea">
       <div class="state-box">
         <div class="spinner"></div>
@@ -570,13 +637,14 @@
 
   <footer>
     <p>資料來源：Google Sheets 公開 CSV 即時連動（修改試算表後重新整理即可更新）</p>
-    <p class="no-print" style="margin-top:4px;">支援儲存格格式：<code>顯示文字 | https://...</code> 會自動轉換為可點擊連結按鈕</p>
+    <p class="no-print" style="margin-top:4px;">支援儲存格格式：<code>顯示文字 | https://...</code> 會自動轉換為可點擊連結按鈕；A 欄填寫 <code>補充</code> 或 <code>行前</code> 會自動收進上方實用連結區</p>
   </footer>
 
   <script>
     const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRZ3qS06ZhMAJn4v2mjCytVayB-CLNAyhjuaRTb7yany6YkK8U0QwgX9QROnkgprAZSAuH4RvZTCmDC/pub?output=csv";
 
-    let allRows = [];
+    let allDays = [];
+    let allExtras = [];
     let currentCity = "all";
     let allTipsExpanded = false;
 
@@ -640,6 +708,16 @@
         .replace(/'/g, "&#39;");
     }
 
+    function getExtraIcon(label) {
+      const lower = (label || "").toLowerCase();
+      if (lower.includes("esim") || lower.includes("網卡") || lower.includes("網路")) return "📱";
+      if (lower.includes("地圖") || lower.includes("map")) return "🗺️";
+      if (lower.includes("必買") || lower.includes("採購") || lower.includes("伴手禮") || lower.includes("購物")) return "🛍️";
+      if (lower.includes("退稅")) return "💶";
+      if (lower.includes("穿搭") || lower.includes("天氣") || lower.includes("行李")) return "🧥";
+      return "🔗";
+    }
+
     // Detect "顯示文字 | https://..." and bare URLs, render as clickable pill links
     function formatRichLine(rawLine) {
       let line = rawLine.trim();
@@ -662,7 +740,7 @@
         prefixHTML += '<span class="transport-tag">🚆 火車</span>';
       }
 
-      // Case 1: Full line or segments using "顯示文字 | https://..."
+      // Match "顯示文字 | https://..."
       const pipeRegex = /([^|\n]+?)\s*\|\s*(https?:\/\/[^\s<>")]+)/g;
       const parts = [];
       let lastIndex = 0;
@@ -690,7 +768,6 @@
           const safeLabel = escapeHTML(part.label || "開啟連結");
           return `<a class="smart-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer">🔗 ${safeLabel}</a>`;
         }
-        // Also convert any bare URLs remaining in plain text
         const escaped = escapeHTML(part.value);
         return escaped.replace(
           /(https?:\/\/[^\s<>")]+)/g,
@@ -717,17 +794,42 @@
       return -1;
     }
 
+    function renderExtras() {
+      const extrasArea = document.getElementById("extrasArea");
+      if (!allExtras.length) {
+        extrasArea.innerHTML = "";
+        return;
+      }
+
+      const buttonsHTML = allExtras.map(item => {
+        if (item.url) {
+          const icon = getExtraIcon(item.label);
+          return `<a class="extra-btn" href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">${icon} ${escapeHTML(item.label)}</a>`;
+        }
+        return `<span class="extra-text">${formatRichLine(item.label)}</span>`;
+      }).join("");
+
+      extrasArea.innerHTML = `
+        <section class="extras-card" id="extras-section" aria-label="行前準備與實用連結">
+          <div class="extras-title">📌 行前準備與實用連結</div>
+          <div class="extras-grid">${buttonsHTML}</div>
+        </section>
+      `;
+    }
+
     function renderDayNav(rows) {
       const nav = document.getElementById("dayNav");
-      nav.innerHTML = rows.map(r => {
+      const extrasLink = allExtras.length ? `<a href="#extras-section">📌 行前</a>` : "";
+      const dayLinks = rows.map(r => {
         const id = encodeURIComponent(r.day);
         return `<a href="#day-${id}">${escapeHTML(r.day)}</a>`;
       }).join("");
+      nav.innerHTML = extrasLink + dayLinks;
     }
 
     function renderCards() {
       const area = document.getElementById("contentArea");
-      const filtered = allRows.filter(r => {
+      const filtered = allDays.filter(r => {
         if (currentCity === "all") return true;
         return r.city.includes(currentCity);
       });
@@ -789,7 +891,7 @@
                 <span class="day-pill">${escapeHTML(r.day)}</span>
                 <span class="day-date">${escapeHTML(r.date)}</span>
               </div>
-              <span class="city-badge">📍 ${escapeHTML(r.city)}</span>
+              ${r.city ? `<span class="city-badge">📍 ${escapeHTML(r.city)}</span>` : ""}
             </div>
             <div class="day-body">
               <section>
@@ -804,6 +906,19 @@
           </article>
         `;
       }).join("");
+    }
+
+    function parseExtraEntry(rawText) {
+      const trimmed = (rawText || "").trim();
+      if (!trimmed) return null;
+      const match = trimmed.match(/^([^|]+?)\s*\|\s*(https?:\/\/[^\s<>")]+)$/);
+      if (match) {
+        return { label: match[1].trim(), url: match[2].trim() };
+      }
+      if (/^https?:\/\//.test(trimmed)) {
+        return { label: trimmed, url: trimmed };
+      }
+      return { label: trimmed, url: "" };
     }
 
     async function loadItinerary() {
@@ -835,21 +950,60 @@
         const idxTickets = findColIndex(headers, ["票券"]);
         const idxFood = findColIndex(headers, ["餐廳", "美食"]);
 
-        allRows = matrix.slice(1).map((cols, i) => ({
-          day: (cols[idxDay >= 0 ? idxDay : 0] || `D${String(i + 1).padStart(2, "0")}`).trim(),
-          date: (cols[idxDate >= 0 ? idxDate : 1] || "").trim(),
-          city: (cols[idxCity >= 0 ? idxCity : 2] || "").trim(),
-          itinerary: (cols[idxItinerary >= 0 ? idxItinerary : 3] || "").trim(),
-          tips: (cols[idxTips >= 0 ? idxTips : 4] || "").trim(),
-          tickets: (cols[idxTickets >= 0 ? idxTickets : 5] || "").trim(),
-          food: (cols[idxFood >= 0 ? idxFood : 6] || "").trim()
-        })).filter(r => r.day || r.itinerary);
+        allDays = [];
+        allExtras = [];
+
+        const dataRows = matrix.slice(1);
+        const dayRegex = /^D\d+$/i;
+
+        for (let i = 0; i < dataRows.length; i++) {
+          const cols = dataRows[i];
+          const colDay = (cols[idxDay >= 0 ? idxDay : 0] || "").trim();
+          const colDate = (cols[idxDate >= 0 ? idxDate : 1] || "").trim();
+          const colCity = (cols[idxCity >= 0 ? idxCity : 2] || "").trim();
+          const colItinerary = (cols[idxItinerary >= 0 ? idxItinerary : 3] || "").trim();
+          const colTips = (cols[idxTips >= 0 ? idxTips : 4] || "").trim();
+          const colTickets = (cols[idxTickets >= 0 ? idxTickets : 5] || "").trim();
+          const colFood = (cols[idxFood >= 0 ? idxFood : 6] || "").trim();
+
+          // Explicit supplementary rows (e.g. A col = "補充" or "行前")
+          if (colDay.includes("補充") || colDay.includes("行前") || colDay.includes("實用") || colDay.includes("連結")) {
+            const candidate = colDate || colCity || colItinerary;
+            const parsed = parseExtraEntry(candidate);
+            if (parsed) {
+              allExtras.push(parsed);
+            }
+            continue;
+          }
+
+          // Strict day card match (D01, D02, ...)
+          if (dayRegex.test(colDay)) {
+            allDays.push({
+              day: colDay.toUpperCase(),
+              date: colDate,
+              city: colCity,
+              itinerary: colItinerary,
+              tips: colTips,
+              tickets: colTickets,
+              food: colFood
+            });
+          } else {
+            // Fallback: any non-day row with content gets routed to extras instead of creating fake D11/D12
+            const fallbackText = colDate || colDay || colItinerary;
+            const parsed = parseExtraEntry(fallbackText);
+            if (parsed) {
+              allExtras.push(parsed);
+            }
+          }
+        }
 
         dot.className = "status-dot";
-        statusText.textContent = `已同步 Google Sheets（共 ${allRows.length} 天行程）`;
+        const extraNote = allExtras.length ? `＋ ${allExtras.length} 項實用連結` : "";
+        statusText.textContent = `已同步 Google Sheets（共 ${allDays.length} 天行程 ${extraNote}）`;
         const now = new Date();
         lastUpdated.textContent = `最後更新：${now.toLocaleTimeString("zh-TW", { hour12: false })}`;
 
+        renderExtras();
         renderCards();
       } catch (err) {
         dot.className = "status-dot error";
