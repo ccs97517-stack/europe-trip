@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>匈奧捷 10 日冬季聖誕之旅｜行程手冊</title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --text: #2c2420;
+      --muted: #6b5d54;
+      --wine: #8b2635;
+      --wine-soft: #f9ecef;
+      --pine: #244b3c;
+      --pine-soft: #edf4f0;
+      --gold: #c4923a;
+      --gold-soft: #fbf4e4;
+      --border: #e6ddd2;
+      --shadow: 0 4px 16px rgba(44, 36, 32, 0.06);
+      --base-size: 16px;
+    }
+
+    body.font-lg { --base-size: 18px; }
+    body.font-xl { --base-size: 20px; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: var(--base-size);
+      line-height: 1.7;
+      padding-bottom: 60px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--pine) 0%, #1c3a2e 60%, var(--wine) 100%);
+      color: #fff;
+      padding: 28px 20px 24px;
+      text-align: center;
+      position: relative;
+    }
+
+    .badge-top {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.82em;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      font-size: 1.65em;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+    }
+
+    header p.subtitle {
+      font-size: 0.92em;
+      opacity: 0.9;
+    }
+
+    /* Sticky Toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 246, 240, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .toolbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      border-color: var(--wine);
+      color: var(--wine);
+    }
+
+    .btn.active {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: #fff;
+    }
+
+    .btn-pine {
+      background: var(--pine);
+      border-color: var(--pine);
+      color: #fff;
+    }
+
+    .btn-pine:hover {
+      background: #1c3a2e;
+      color: #fff;
+    }
+
+    .day-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+
+    .day-nav a {
+      flex: 0 0 auto;
+      text-decoration: none;
+      font-size: 0.8em;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .day-nav a:hover {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--text);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 920px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82em;
+      color: var(--muted);
+      margin-bottom: 16px;
+      padding: 8px 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2e8b57;
+      margin-right: 6px;
+    }
+
+    .status-dot.loading { background: var(--gold); }
+    .status-dot.error { background: var(--wine); }
+
+    /* Loading & Error */
+    .state-box {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid var(--border);
+      border-top-color: var(--wine);
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Day Card */
+    .day-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      overflow: hidden;
+      scroll-margin-top: 118px;
+    }
+
+    .day-header {
+      background: linear-gradient(90deg, var(--pine-soft) 0%, #fff 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .day-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .day-pill {
+      background: var(--wine);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9em;
+      padding: 4px 12px;
+      border-radius: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    .day-date {
+      font-size: 1.08em;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .city-badge {
+      background: var(--gold-soft);
+      color: #7c5819;
+      border: 1px solid #ead4a3;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85em;
+      font-weight: 700;
+    }
+
+    .day-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-title {
+      font-size: 0.92em;
+      font-weight: 700;
+      color: var(--pine);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .itinerary-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .itinerary-list li {
+      position: relative;
+      padding-left: 18px;
+      line-height: 1.65;
+    }
+
+    .itinerary-list li::before {
+      content: "•";
+      position: absolute;
+      left: 4px;
+      top: 0;
+      color: var(--wine);
+      font-weight: 700;
+    }
+
+    /* Inline Link Buttons */
+    .smart-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--wine-soft);
+      color: var(--wine);
+      border: 1px solid #e6c2c7;
+      text-decoration: none;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.88em;
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+      transition: all 0.15s ease;
+      word-break: break-word;
+    }
+
+    .smart-link:hover {
+      background: var(--wine);
+      color: #fff;
+      border-color: var(--wine);
+    }
+
+    .transport-tag {
+      display: inline-block;
+      background: #eef3f8;
+      color: #24476b;
+      border: 1px solid #c9d8e8;
+      padding: 1px 8px;
+      border-radius: 6px;
+      font-size: 0.85em;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .alt-tag {
+      display: inline-block;
+      background: var(--gold-soft);
+      color: #7c5819;
+      border: 1px solid #ead4a3;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-size: 0.82em;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    /* Collapsible Tips */
+    details.tips-box {
+      background: #faf7f2;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    details.tips-box summary {
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.92em;
+      color: var(--muted);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.tips-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.tips-box summary::after {
+      content: "展開 ▾";
+      font-size: 0.82em;
+      color: var(--wine);
+      font-weight: 600;
+    }
+
+    details.tips-box[open] summary::after {
+      content: "收合 ▴";
+    }
+
+    .tips-content {
+      padding: 0 14px 12px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      font-size: 0.94em;
+    }
+
+    /* Meta Grid (Tickets & Dining) */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .meta-card {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.92em;
+      line-height: 1.65;
+    }
+
+    .meta-card.ticket {
+      background: var(--pine-soft);
+      border: 1px solid #cde0d6;
+    }
+
+    .meta-card.food {
+      background: var(--wine-soft);
+      border: 1px solid #ecd0d4;
+    }
+
+    .meta-card h4 {
+      font-size: 0.88em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-card.ticket h4 { color: var(--pine); }
+    .meta-card.food h4 { color: var(--wine); }
+
+    .meta-line {
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .meta-line:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      font-size: 0.82em;
+      color: var(--muted);
+      margin-top: 28px;
+      padding: 0 16px;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #fff;
+        font-size: 13px;
+        padding-bottom: 0;
+      }
+      .toolbar, .status-bar, footer .no-print {
+        display: none !important;
+      }
+      header {
+        background: none !important;
+        color: #000 !important;
+        border-bottom: 2px solid #000;
+        padding: 10px 0 12px;
+      }
+      .badge-top {
+        display: none;
+      }
+      .day-card {
+        box-shadow: none;
+        border: 1px solid #999;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 14px;
+      }
+      .day-header {
+        background: #f2f2f2 !important;
+      }
+      details.tips-box {
+        display: block;
+      }
+      details.tips-box summary::after {
+        display: none;
+      }
+      .smart-link {
+        border: none;
+        background: none;
+        color: #000;
+        padding: 0;
+        text-decoration: underline;
+      }
+      .smart-link::after {
+        content: " (" attr(href) ")";
+        font-size: 0.8em;
+        color: #555;
+        font-weight: 400;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.38em; }
+      .day-header, .day-body { padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="badge-top">🎄 Google Sheets 即時同步｜行程手冊</div>
+    <h1>匈奧捷 10 日冬季聖誕之旅</h1>
+    <p class="subtitle">布達佩斯 · 維也納 · 布拉格｜11/27 – 12/06</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <div class="controls-row">
+        <div class="btn-group" id="cityFilters">
+          <button class="btn active" data-city="all">全部城市</button>
+          <button class="btn" data-city="布達佩斯">布達佩斯</button>
+          <button class="btn" data-city="維也納">維也納</button>
+          <button class="btn" data-city="布拉格">布拉格</button>
+        </div>
+        <div class="btn-group">
+          <button class="btn active" data-font="md" title="標準字體">標準字</button>
+          <button class="btn" data-font="lg" title="大字體">大字</button>
+          <button class="btn" data-font="xl" title="特大字體">特大字</button>
+          <button class="btn" id="toggleAllTips">展開全部提醒</button>
+          <button class="btn btn-pine" id="refreshBtn">重新整理</button>
+          <button class="btn" onclick="window.print()">列印 / PDF</button>
+        </div>
+      </div>
+      <nav class="day-nav" id="dayNav" aria-label="天數快速跳轉"></nav>
+    </div>
+  </div>
+
+  <main>
+    <div class="status-bar" id="statusBar">
+      <span><span class="status-dot loading" id="statusDot"></span><span id="statusText">正在從 Google Sheets 同步最新行程…</span></span>
+      <span id="lastUpdated"></span>
+    </div>
+
+    <div id="contentArea">
+      <div class="state-box">
+        <div class="spinner"></div>
+        <p>讀取行程資料中，請稍候…</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>資料來源：Google Sheets 公開 CSV 即時連動（修改試算表後重新整理即可更新）</p>
+    <p class="no-print" style="margin-top:4px;">支援儲存格格式：<code>顯示文字 | https://...</code> 會自動轉換為可點擊連結按鈕</p>
+  </footer>
+
+  <script>
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRZ3qS06ZhMAJn4v2mjCytVayB-CLNAyhjuaRTb7yany6YkK8U0QwgX9QROnkgprAZSAuH4RvZTCmDC/pub?output=csv";
+
+    let allRows = [];
+    let currentCity = "all";
+    let allTipsExpanded = false;
+
+    // RFC 4180 CSV parser (handles quoted multiline cells and escaped quotes)
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(cell);
+            cell = "";
+          } else if (ch === '\r' && next === '\n') {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = "";
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = "";
+          } else {
+            cell += ch;
+          }
+        }
+      }
+
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        rows.push(row);
+      }
+
+      return rows.filter(r => r.some(c => c.trim() !== ""));
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Detect "顯示文字 | https://..." and bare URLs, render as clickable pill links
+    function formatRichLine(rawLine) {
+      let line = rawLine.trim();
+      if (!line) return "";
+
+      // Clean leading bullet symbol if present
+      line = line.replace(/^[•·\-\*]\s*/, "");
+
+      // Highlight (備選) tag
+      let prefixHTML = "";
+      if (line.includes("(備選)") || line.includes("（備選）")) {
+        line = line.replace(/[\(（]備選[\)）]\s*/g, "");
+        prefixHTML += '<span class="alt-tag">備選</span>';
+      }
+
+      // Highlight transport badges
+      if (line.includes("航班：") || line.includes("航班:")) {
+        prefixHTML += '<span class="transport-tag">✈️ 航班</span>';
+      } else if (line.includes("火車：") || line.includes("火車:")) {
+        prefixHTML += '<span class="transport-tag">🚆 火車</span>';
+      }
+
+      // Case 1: Full line or segments using "顯示文字 | https://..."
+      const pipeRegex = /([^|\n]+?)\s*\|\s*(https?:\/\/[^\s<>")]+)/g;
+      const parts = [];
+      let lastIndex = 0;
+      let match;
+
+      while ((match = pipeRegex.exec(line)) !== null) {
+        if (match.index > lastIndex) {
+          parts.push({ type: "text", value: line.slice(lastIndex, match.index) });
+        }
+        parts.push({
+          type: "link",
+          label: match[1].trim(),
+          url: match[2].trim()
+        });
+        lastIndex = pipeRegex.lastIndex;
+      }
+
+      if (lastIndex < line.length) {
+        parts.push({ type: "text", value: line.slice(lastIndex) });
+      }
+
+      const rendered = parts.map(part => {
+        if (part.type === "link") {
+          const safeUrl = escapeHTML(part.url);
+          const safeLabel = escapeHTML(part.label || "開啟連結");
+          return `<a class="smart-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer">🔗 ${safeLabel}</a>`;
+        }
+        // Also convert any bare URLs remaining in plain text
+        const escaped = escapeHTML(part.value);
+        return escaped.replace(
+          /(https?:\/\/[^\s<>")]+)/g,
+          '<a class="smart-link" href="$1" target="_blank" rel="noopener noreferrer">🔗 開啟連結</a>'
+        );
+      }).join("");
+
+      return prefixHTML + rendered;
+    }
+
+    function splitLines(text) {
+      if (!text) return [];
+      return String(text)
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function findColIndex(headers, keywords) {
+      for (let i = 0; i < headers.length; i++) {
+        const h = headers[i].trim();
+        if (keywords.some(k => h.includes(k))) return i;
+      }
+      return -1;
+    }
+
+    function renderDayNav(rows) {
+      const nav = document.getElementById("dayNav");
+      nav.innerHTML = rows.map(r => {
+        const id = encodeURIComponent(r.day);
+        return `<a href="#day-${id}">${escapeHTML(r.day)}</a>`;
+      }).join("");
+    }
+
+    function renderCards() {
+      const area = document.getElementById("contentArea");
+      const filtered = allRows.filter(r => {
+        if (currentCity === "all") return true;
+        return r.city.includes(currentCity);
+      });
+
+      renderDayNav(filtered);
+
+      if (filtered.length === 0) {
+        area.innerHTML = `<div class="state-box"><p>找不到符合「${escapeHTML(currentCity)}」的行程。</p></div>`;
+        return;
+      }
+
+      area.innerHTML = filtered.map(r => {
+        const itineraryItems = splitLines(r.itinerary)
+          .map(line => `<li>${formatRichLine(line)}</li>`)
+          .join("");
+
+        const tipItems = splitLines(r.tips)
+          .map(line => `<li>${formatRichLine(line)}</li>`)
+          .join("");
+
+        const ticketLines = splitLines(r.tickets)
+          .map(line => `<div class="meta-line">${formatRichLine(line)}</div>`)
+          .join("");
+
+        const foodLines = splitLines(r.food)
+          .map(line => `<div class="meta-line">${formatRichLine(line)}</div>`)
+          .join("");
+
+        const tipsHTML = tipItems ? `
+          <details class="tips-box" ${allTipsExpanded ? "open" : ""}>
+            <summary>💡 現場逛法與貼心注意事項</summary>
+            <div class="tips-content">
+              <ul class="itinerary-list">${tipItems}</ul>
+            </div>
+          </details>
+        ` : "";
+
+        const metaHTML = (ticketLines || foodLines) ? `
+          <div class="meta-grid">
+            ${ticketLines ? `
+              <div class="meta-card ticket">
+                <h4>🎫 票券與交通資訊（單人）</h4>
+                ${ticketLines}
+              </div>
+            ` : ""}
+            ${foodLines ? `
+              <div class="meta-card food">
+                <h4>🍽️ 推薦餐廳</h4>
+                ${foodLines}
+              </div>
+            ` : ""}
+          </div>
+        ` : "";
+
+        return `
+          <article class="day-card" id="day-${encodeURIComponent(r.day)}">
+            <div class="day-header">
+              <div class="day-title-group">
+                <span class="day-pill">${escapeHTML(r.day)}</span>
+                <span class="day-date">${escapeHTML(r.date)}</span>
+              </div>
+              <span class="city-badge">📍 ${escapeHTML(r.city)}</span>
+            </div>
+            <div class="day-body">
+              <section>
+                <div class="section-title">🗓️ 行程與交通動線</div>
+                <ul class="itinerary-list">
+                  ${itineraryItems}
+                </ul>
+              </section>
+              ${tipsHTML}
+              ${metaHTML}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadItinerary() {
+      const dot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      const lastUpdated = document.getElementById("lastUpdated");
+      const area = document.getElementById("contentArea");
+
+      dot.className = "status-dot loading";
+      statusText.textContent = "正在從 Google Sheets 同步最新行程…";
+
+      try {
+        const cacheBuster = (CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now();
+        const res = await fetch(CSV_URL + cacheBuster);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const csvText = await res.text();
+        const matrix = parseCSV(csvText);
+
+        if (matrix.length < 2) {
+          throw new Error("試算表內容為空");
+        }
+
+        const headers = matrix[0];
+        const idxDay = findColIndex(headers, ["天數", "Day"]);
+        const idxDate = findColIndex(headers, ["日期"]);
+        const idxCity = findColIndex(headers, ["城市"]);
+        const idxItinerary = findColIndex(headers, ["行程", "交通動線"]);
+        const idxTips = findColIndex(headers, ["沒買門票", "注意事項", "逛法"]);
+        const idxTickets = findColIndex(headers, ["票券"]);
+        const idxFood = findColIndex(headers, ["餐廳", "美食"]);
+
+        allRows = matrix.slice(1).map((cols, i) => ({
+          day: (cols[idxDay >= 0 ? idxDay : 0] || `D${String(i + 1).padStart(2, "0")}`).trim(),
+          date: (cols[idxDate >= 0 ? idxDate : 1] || "").trim(),
+          city: (cols[idxCity >= 0 ? idxCity : 2] || "").trim(),
+          itinerary: (cols[idxItinerary >= 0 ? idxItinerary : 3] || "").trim(),
+          tips: (cols[idxTips >= 0 ? idxTips : 4] || "").trim(),
+          tickets: (cols[idxTickets >= 0 ? idxTickets : 5] || "").trim(),
+          food: (cols[idxFood >= 0 ? idxFood : 6] || "").trim()
+        })).filter(r => r.day || r.itinerary);
+
+        dot.className = "status-dot";
+        statusText.textContent = `已同步 Google Sheets（共 ${allRows.length} 天行程）`;
+        const now = new Date();
+        lastUpdated.textContent = `最後更新：${now.toLocaleTimeString("zh-TW", { hour12: false })}`;
+
+        renderCards();
+      } catch (err) {
+        dot.className = "status-dot error";
+        statusText.textContent = "同步失敗，請稍後再試";
+        area.innerHTML = `
+          <div class="state-box">
+            <p style="margin-bottom:12px;color:#8b2635;font-weight:700;">無法讀取 Google Sheets 資料</p>
+            <p style="font-size:0.9em;color:#6b5d54;margin-bottom:16px;">錯誤訊息：${escapeHTML(err.message)}</p>
+            <button class="btn btn-pine" onclick="loadItinerary()">重新載入</button>
+          </div>
+        `;
+      }
+    }
+
+    // Event Listeners
+    document.getElementById("cityFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-city]");
+      if (!btn) return;
+      document.querySelectorAll("#cityFilters button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentCity = btn.dataset.city;
+      renderCards();
+    });
+
+    document.querySelectorAll("button[data-font]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("button[data-font]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.body.classList.remove("font-lg", "font-xl");
+        if (btn.dataset.font === "lg") document.body.classList.add("font-lg");
+        if (btn.dataset.font === "xl") document.body.classList.add("font-xl");
+      });
+    });
+
+    document.getElementById("toggleAllTips").addEventListener("click", (e) => {
+      allTipsExpanded = !allTipsExpanded;
+      document.querySelectorAll("details.tips-box").forEach(d => {
+        d.open = allTipsExpanded;
+      });
+      e.target.textContent = allTipsExpanded ? "收合全部提醒" : "展開全部提醒";
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadItinerary);
+
+    // Initial load
+    loadItinerary();
+  </script>
+</body>
+</html>
