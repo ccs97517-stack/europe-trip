@@ -40,7 +40,7 @@
       color: var(--text);
       font-size: var(--base-size);
       line-height: 1.7;
-      padding-bottom: 60px;
+      padding-bottom: 48px;
     }
 
     /* Header */
@@ -268,6 +268,57 @@
       padding: 8px 14px;
       border-radius: 12px;
       font-size: 0.92em;
+    }
+
+    /* Collapsible Embedded Map */
+    details.map-box {
+      margin-top: 14px;
+      background: #fff;
+      border: 1px solid #ead4a3;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    details.map-box summary {
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 0.94em;
+      color: var(--pine);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      background: var(--pine-soft);
+    }
+
+    details.map-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.map-box summary::after {
+      content: "展開地圖 ▾";
+      font-size: 0.82em;
+      color: var(--wine);
+      font-weight: 600;
+    }
+
+    details.map-box[open] summary::after {
+      content: "收合地圖 ▴";
+    }
+
+    .map-frame-wrap {
+      width: 100%;
+      height: 440px;
+      background: #f3efe8;
+    }
+
+    .map-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
     }
 
     /* Loading & Error */
@@ -523,15 +574,6 @@
       margin-bottom: 0;
     }
 
-    /* Footer */
-    footer {
-      text-align: center;
-      font-size: 0.82em;
-      color: var(--muted);
-      margin-top: 28px;
-      padding: 0 16px;
-    }
-
     /* Print Styles */
     @media print {
       body {
@@ -539,7 +581,7 @@
         font-size: 13px;
         padding-bottom: 0;
       }
-      .toolbar, .status-bar, footer .no-print {
+      .toolbar, .status-bar, details.map-box {
         display: none !important;
       }
       header {
@@ -587,12 +629,13 @@
     @media (max-width: 600px) {
       header h1 { font-size: 1.38em; }
       .extras-card, .day-header, .day-body { padding: 14px 16px; }
+      .map-frame-wrap { height: 340px; }
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="badge-top">🎄 Google Sheets 即時同步｜行程手冊</div>
+    <div class="badge-top">🎄 行程手冊</div>
     <h1>匈奧捷 10 日冬季聖誕之旅</h1>
     <p class="subtitle">布達佩斯 · 維也納 · 布拉格｜11/27 – 12/06</p>
   </header>
@@ -637,6 +680,7 @@
 
   <script>
     const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRZ3qS06ZhMAJn4v2mjCytVayB-CLNAyhjuaRTb7yany6YkK8U0QwgX9QROnkgprAZSAuH4RvZTCmDC/pub?output=csv";
+    const MY_MAPS_EMBED_URL = "https://www.google.com/maps/d/embed?mid=1YQ1kG5ykO_aiN5khQX90P8tJ_SQNA4E";
 
     let allDays = [];
     let allExtras = [];
@@ -791,10 +835,6 @@
 
     function renderExtras() {
       const extrasArea = document.getElementById("extrasArea");
-      if (!allExtras.length) {
-        extrasArea.innerHTML = "";
-        return;
-      }
 
       const buttonsHTML = allExtras.map(item => {
         if (item.url) {
@@ -804,17 +844,34 @@
         return `<span class="extra-text">${formatRichLine(item.label)}</span>`;
       }).join("");
 
+      const buttonsSection = buttonsHTML ? `<div class="extras-grid">${buttonsHTML}</div>` : "";
+
+      const mapSection = `
+        <details class="map-box" id="overview-map">
+          <summary>🗺️ 路線總覽地圖（可縮放、點擊查看圖釘）</summary>
+          <div class="map-frame-wrap">
+            <iframe
+              src="${escapeHTML(MY_MAPS_EMBED_URL)}"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              title="匈奧捷 10 日路線總覽地圖">
+            </iframe>
+          </div>
+        </details>
+      `;
+
       extrasArea.innerHTML = `
         <section class="extras-card" id="extras-section" aria-label="行前準備與實用連結">
           <div class="extras-title">📌 行前準備與實用連結</div>
-          <div class="extras-grid">${buttonsHTML}</div>
+          ${buttonsSection}
+          ${mapSection}
         </section>
       `;
     }
 
     function renderDayNav(rows) {
       const nav = document.getElementById("dayNav");
-      const extrasLink = allExtras.length ? `<a href="#extras-section">📌 行前</a>` : "";
+      const extrasLink = `<a href="#extras-section">📌 行前 / 地圖</a>`;
       const dayLinks = rows.map(r => {
         const id = encodeURIComponent(r.day);
         return `<a href="#day-${id}">${escapeHTML(r.day)}</a>`;
